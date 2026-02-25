@@ -1,0 +1,12 @@
+# Large downloaded reference data files
+*.gz
+*.gct
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeneViz — User Guide</title>
+  <style>
+    :root {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --border:   #30363d;
+      --accent:   #58a6ff;
+      --accent2:  #3fb950;
+      --warn:     #d29922;
+      --text:     #c9d1d9;
+      --muted:    #8b949e;
+      --code-bg:  #1f2937;
+      --radius:   8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── Top nav ── */
+    .topnav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      height: 52px;
+    }
+    .topnav-brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .topnav-links { display: flex; gap: 1.2rem; margin-left: auto; }
+    .topnav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.15s;
+    }
+    .topnav-links a:hover { color: var(--text); }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: calc(100vh - 52px); }
+
+    /* Sidebar TOC */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+    }
+    .sidebar h3 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      padding-left: 0.5rem;
+    }
+    .sidebar ul { list-style: none; }
+    .sidebar ul li a {
+      display: block;
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    .sidebar ul li a:hover,
+    .sidebar ul li a.active {
+      background: rgba(88,166,255,0.1);
+      color: var(--accent);
+    }
+    .sidebar ul li.sub a {
+      padding-left: 1.25rem;
+      font-size: 0.82rem;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      max-width: 860px;
+      padding: 2.5rem 2.5rem 4rem;
+      overflow-y: auto;
+    }
+
+    /* ── Section styles ── */
+    section { margin-bottom: 3.5rem; scroll-margin-top: 70px; }
+    h1 { font-size: 2rem; font-weight: 700; color: #fff; margin-bottom: 0.4rem; }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #fff;
+      margin: 2rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 1.05rem; font-weight: 600; color: var(--accent); margin: 1.5rem 0 0.5rem; }
+    p  { margin-bottom: 0.9rem; }
+    a  { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul, ol { padding-left: 1.4rem; margin-bottom: 0.9rem; }
+    li { margin-bottom: 0.3rem; }
+    strong { color: #fff; }
+
+    /* Lead intro */
+    .lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Code blocks */
+    code {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      color: #79c0ff;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: #e6edf3;
+    }
+    pre code .comment { color: var(--muted); }
+    pre code .header  { color: #ffa657; }
+    pre code .value   { color: #a5d6ff; }
+
+    /* Callout boxes */
+    .callout {
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      display: flex;
+      gap: 0.7rem;
+    }
+    .callout-icon { font-size: 1.1rem; flex-shrink: 0; line-height: 1.6; }
+    .callout.info  { background: rgba(88,166,255,0.08); border: 1px solid rgba(88,166,255,0.25); }
+    .callout.tip   { background: rgba(63,185,80,0.08);  border: 1px solid rgba(63,185,80,0.25);  }
+    .callout.warn  { background: rgba(210,153,34,0.1);  border: 1px solid rgba(210,153,34,0.3);  }
+
+    /* Source cards */
+    .source-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 700px) { .source-grid { grid-template-columns: 1fr; } }
+    .source-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+    .source-card h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+    .source-card .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.15em 0.5em;
+      border-radius: 20px;
+      margin-right: 0.3rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-free  { background: rgba(63,185,80,0.2);  color: #3fb950; }
+    .badge-reg   { background: rgba(210,153,34,0.2); color: #d29922; }
+    .badge-ref   { background: rgba(88,166,255,0.2); color: #58a6ff; }
+    .source-card p { font-size: 0.85rem; color: var(--muted); margin: 0.4rem 0 0; }
+    .source-card a { font-size: 0.85rem; }
+
+    /* Format tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      margin-bottom: 1rem;
+    }
+    th {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.8rem;
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.8rem;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+    /* Step badges */
+    .steps { counter-reset: step; list-style: none; padding: 0; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 0.6rem 0 0.6rem 3rem;
+      margin-bottom: 0.2rem;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.55rem;
+      width: 1.8rem;
+      height: 1.8rem;
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Visualization showcase cards */
+    .viz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .viz-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+    .viz-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .viz-card-header h3 { margin: 0; font-size: 1rem; }
+    .viz-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .viz-card ul li { font-size: 0.88rem; color: var(--muted); }
+    .viz-card ul li strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="index.html">&#x1F9EC; GeneViz</a>
+  <div class="topnav-links">
+    <a href="index.html">← Back to App</a>
+    <a href="#quick-start">Quick Start</a>
+    <a href="#visualizations">Visualizations</a>
+    <a href="#import">Import Data</a>
+    <a href="#formats">File Formats</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- Sidebar TOC -->
+  <aside class="sidebar">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#quick-start">Quick Start</a></li>
+      <li><a href="#visualizations">Visualizations</a></li>
+      <li class="sub"><a href="#karyotype">Karyotype Browser</a></li>
+      <li class="sub"><a href="#heatmap">Expression Heatmap</a></li>
+      <li class="sub"><a href="#manhattan">Manhattan Plot</a></li>
+      <li class="sub"><a href="#circular">Circular Genome</a></li>
+      <li><a href="#import">Import Your Data</a></li>
+      <li><a href="#formats">File Formats</a></li>
+      <li class="sub"><a href="#fmt-cytobands">Cytobands</a></li>
+      <li class="sub"><a href="#fmt-genes">Genes</a></li>
+      <li class="sub"><a href="#fmt-expression">Expression</a></li>
+      <li class="sub"><a href="#fmt-gwas">GWAS</a></li>
+      <li class="sub"><a href="#fmt-interactions">Interactions</a></li>
+      <li><a href="#data-sources">Data Sources</a></li>
+      <li class="sub"><a href="#src-cytobands">Cytobands</a></li>
+      <li class="sub"><a href="#src-genes">Genes</a></li>
+      <li class="sub"><a href="#src-expression">Expression</a></li>
+      <li class="sub"><a href="#src-gwas">GWAS</a></li>
+      <li class="sub"><a href="#src-fusions">Fusions</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- ── OVERVIEW ── -->
+    <section id="overview">
+      <h1>GeneViz User Guide</h1>
+      <p class="lead">
+        A fully interactive, browser-based genomic data visualization toolkit built with D3.js.
+        No server required — all rendering happens locally in your browser.
+      </p>
+      <div class="callout info">
+        <span class="callout-icon">ℹ️</span>
+        <div>The app ships with real scientific data pre-loaded: hg38 cytobands from UCSC,
+        2,901 RefSeq genes, GTEx v10 median TPM expression, 127 published GWAS loci,
+        and 33 COSMIC v100 gene fusions. You can replace any of these with your own files
+        at any time using the <strong>Import Data</strong> tab.</div>
+      </div>
+    </section>
+
+    <!-- ── QUICK START ── -->
+    <section id="quick-start">
+      <h2>Quick Start</h2>
+      <ol class="steps">
+        <li>Open <code>index.html</code> in a browser (or serve the folder with
+          <code>python -m http.server 8765</code> and visit
+          <code>http://localhost:8765</code>).</li>
+        <li>The app loads with real pre-built data. Click any of the four panels
+          at the top: <strong>Karyotype</strong>, <strong>Expression</strong>,
+          <strong>Manhattan</strong>, or <strong>Circular</strong>.</li>
+        <li>To use your own data, click <strong>Import Data</strong> (the fifth tab)
+          and drop in your files. The visualizations update immediately.</li>
+        <li>To reset back to the built-in dataset, click
+          <strong>Reset to Demo Data</strong> at the bottom of the Import tab.</li>
+      </ol>
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div>Each visualization is <strong>lazy-initialized</strong> — it only renders when
+        you first click its tab, so the initial page load is fast even with large datasets.</div>
+      </div>
+    </section>
+
+    <!-- ── VISUALIZATIONS ── -->
+    <section id="visualizations">
+      <h2>Visualizations</h2>
+
+      <div class="viz-card" id="karyotype">
+        <div class="viz-card-header">
+          <div class="viz-icon" style="background:rgba(88,166,255,0.12)">🔬</div>
+          <h3>Karyotype Browser</h3>
+        </div>
+        <p>Displays all 24 human chromosomes (chr1–chr22, chrX, chrY) as ideograms with
+           real cytogenetic band staining patterns (Giemsa bands).</p>
+        <ul>
+          <li><strong>Click a chromosome</strong> to open a zoomed linear view showing bands and gene density dots.</li>
+          <li><strong>Hover over a band</strong> to see its cytogenetic location (e.g. 17q21.31).</li>
+          <li><strong>Hover over a gene dot</strong> to see the gene name, coordinates, and strand.</li>
+          <li><strong>Band colours</strong> map to staining intensity: dark = GC-rich (gene-poor), light = gene-rich.</li>
+          <li><strong>Requires:</strong> cytoband file and/or gene annotation file via Import.</li>
+        </ul>
+      </div>
+
+      <div class="viz-card" id="heatmap">
+        <div class="viz-card-header">
+          <div class="viz-icon" style="background:rgba(63,185,80,0.12)">🌡️</div>
+          <h3>Expression Heatmap</h3>
+        </div>
+        <p>Shows log₁₀-scaled TPM expression values for 30 cancer/disease genes across
+           15 human tissues using an Inferno colour scale (dark = low, yellow = high).</p>
+        <ul>
+          <li><strong>Hover over a cell</strong> to see gene, tissue, and exact TPM value.</li>
+          <li><strong>Click a gene row</strong> to get a sparkline bar chart of that gene's tissue profile.</li>
+          <li><strong>Notable patterns visible in the built-in data:</strong> INS in Pancreas (~2,899 TPM), APOE in Brain and Liver, VHL in Kidney, CFTR in Lung.</li>
+          <li><strong>Requires:</strong> expression matrix TSV/CSV with genes as rows and tissues as columns.</li>
+        </ul>
+      </div>
+
+      <div class="viz-card" id="manhattan">
+        <div class="viz-card-header">
+          <div class="viz-icon" style="background:rgba(255,166,88,0.12)">📊</div>
+          <h3>GWAS Manhattan Plot</h3>
+        </div>
+        <p>Plots −log₁₀(p-value) for genome-wide association study (GWAS) SNPs across all
+           chromosomes. Built-in data shows 127 real loci from four published mega-studies
+           for height, BMI, cholesterol, and blood pressure.</p>
+        <ul>
+          <li><strong>Click a trait</strong> at the top to switch between phenotypes.</li>
+          <li><strong>Brush (click-drag)</strong> on the plot to zoom into a region.</li>
+          <li><strong>Double-click</strong> to reset zoom.</li>
+          <li><strong>Hover a dot</strong> to see rsID, position, −log₁₀(p), gene name, and trait.</li>
+          <li><strong>Red line</strong> = genome-wide significance threshold (p < 5×10⁻⁸).</li>
+          <li><strong>Orange line</strong> = suggestive threshold (p < 1×10⁻⁵).</li>
+          <li><strong>Requires:</strong> GWAS summary statistics TSV or VCF.</li>
+        </ul>
+      </div>
+
+      <div class="viz-card" id="circular">
+        <div class="viz-card-header">
+          <div class="viz-icon" style="background:rgba(210,153,34,0.12)">🔄</div>
+          <h3>Circular Genome (Chord Diagram)</h3>
+        </div>
+        <p>Displays chromosomal rearrangements (gene fusions, SVs, translocations) as a
+           chord diagram. Arc thickness represents the number of reported cases.
+           Built-in data shows 33 recurrent COSMIC v100 cancer gene fusions.</p>
+        <ul>
+          <li><strong>Hover a chord</strong> to see the fusion gene pair, chromosomes, and case count.</li>
+          <li><strong>Hover a chromosome arc</strong> to highlight all its fusions.</li>
+          <li><strong>Notable chords:</strong> BCR::ABL1 (22↔9, CML), ETV6::RUNX1 (12↔21, B-ALL), PML::RARA (15↔17, APL).</li>
+          <li><strong>Requires:</strong> chromosomal interaction pairs TSV.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── IMPORT DATA ── -->
+    <section id="import">
+      <h2>Import Your Data</h2>
+      <p>Click the <strong>Import Data</strong> tab to load your own files. Each
+         visualization has its own dropzone. You can import one or all four.</p>
+
+      <ol class="steps">
+        <li>Click <strong>Import Data</strong> in the navigation tabs.</li>
+        <li>Drag and drop a file onto the relevant card, or click the dropzone to open a
+            file picker. Supported formats are shown on each card.</li>
+        <li>The file is parsed immediately in your browser — nothing is uploaded to a server.</li>
+        <li>A green ✔ badge confirms success. If parsing fails, a red badge shows what
+            went wrong (e.g. missing required column).</li>
+        <li>Switch to the corresponding visualization tab — it will re-render using
+            your data automatically.</li>
+        <li>To download correctly formatted <strong>example files</strong> matching the
+            built-in data, click <em>Download example</em> on each card.</li>
+        <li>Click <strong>Reset to Demo Data</strong> at any time to restore all four
+            visualizations to the built-in real dataset.</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="callout-icon">⚠️</span>
+        <div>Very large files (&gt;50 MB) may take a few seconds to parse. For expression
+        matrices, consider filtering to fewer than 200 genes for best rendering
+        performance.</div>
+      </div>
+    </section>
+
+    <!-- ── FILE FORMATS ── -->
+    <section id="formats">
+      <h2>File Formats</h2>
+
+      <!-- Cytobands -->
+      <h3 id="fmt-cytobands">1. Cytobands (Karyotype browser)</h3>
+      <p>Used to draw chromosome bands. UCSC tab-separated format, no header row required.</p>
+      <table>
+        <tr><th>Column</th><th>Name</th><th>Type</th><th>Example</th></tr>
+        <tr><td>1</td><td>chrom</td><td>string</td><td><code>chr1</code> or <code>1</code></td></tr>
+        <tr><td>2</td><td>chromStart</td><td>integer</td><td><code>0</code></td></tr>
+        <tr><td>3</td><td>chromEnd</td><td>integer</td><td><code>2300000</code></td></tr>
+        <tr><td>4</td><td>name</td><td>string</td><td><code>p36.33</code></td></tr>
+        <tr><td>5</td><td>gieStain</td><td>string</td><td><code>gneg</code>, <code>gpos25</code>, <code>gpos50</code>, <code>gpos75</code>, <code>gpos100</code>, <code>acen</code>, <code>gvar</code>, <code>stalk</code></td></tr>
+      </table>
+      <pre><code><span class="comment"># No header needed — plain UCSC format</span>
+<span class="header">chr1</span>  0        2300000  p36.33  gneg
+<span class="header">chr1</span>  2300000  5400000  p36.32  gpos25
+<span class="header">chr1</span>  5400000  7200000  p36.31  gneg</code></pre>
+
+      <!-- Genes -->
+      <h3 id="fmt-genes">2. Gene Annotations (Karyotype browser)</h3>
+      <p>Three formats are accepted: <strong>BED</strong>, <strong>GFF3</strong>, and <strong>GTF</strong>.</p>
+      <p><strong>BED (recommended for simplicity):</strong></p>
+      <pre><code><span class="comment"># BED6: chr  start  end  name  score  strand</span>
+chr1  65419   71585  OR4F5   .   +
+chr1  923928  944581 SAMD11  .   -</code></pre>
+      <p><strong>GFF3:</strong> Standard INSDC GFF3, feature type must be <code>gene</code> or <code>mRNA</code>. Gene name extracted from <code>Name=</code> or <code>gene_name</code> attribute.</p>
+      <p><strong>GTF:</strong> Ensembl or GENCODE GTF. Gene name extracted from <code>gene_name</code> attribute.</p>
+
+      <!-- Expression -->
+      <h3 id="fmt-expression">3. Expression Matrix (Heatmap)</h3>
+      <p>A gene × tissue matrix. First row must be a header; first column must be gene names.
+         Values should be raw or normalized expression (TPM, FPKM, counts, etc.).
+         Tab-separated or comma-separated.</p>
+      <pre><code><span class="header">Gene     Brain     Liver     Lung      Kidney    Blood</span>
+BRCA1    1.31      0.81      1.05      1.12      0.85
+TP53     5.24      6.35      5.48      5.92      6.88
+INS      0.02      0.20      0.08      0.15      0.01
+APOE     676.44    3400.63   293.97    660.52    3.27</code></pre>
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div>The heatmap colour scale is log₁₀-transformed automatically, so values
+        spanning many orders of magnitude (like INS in Pancreas = 2,899 TPM) will display
+        correctly alongside low-expression genes.</div>
+      </div>
+
+      <!-- GWAS -->
+      <h3 id="fmt-gwas">4. GWAS Summary Statistics (Manhattan plot)</h3>
+      <p>Two formats: <strong>tab/comma-separated summary stats</strong> or <strong>VCF</strong>.</p>
+      <p><strong>Summary stats (TSV/CSV):</strong> Flexible column detection — the following
+         column names (case-insensitive) are recognised automatically:</p>
+      <table>
+        <tr><th>Field</th><th>Accepted column names</th><th>Required?</th></tr>
+        <tr><td>Chromosome</td><td><code>CHR</code>, <code>CHROM</code>, <code>#CHROM</code>, <code>chromosome</code>, <code>chr</code></td><td>✅ Yes</td></tr>
+        <tr><td>Position</td><td><code>BP</code>, <code>POS</code>, <code>position</code>, <code>pos</code>, <code>bp</code></td><td>✅ Yes</td></tr>
+        <tr><td>P-value</td><td><code>P</code>, <code>PVAL</code>, <code>P_VALUE</code>, <code>p.value</code>, <code>pvalue</code></td><td>✅ Yes</td></tr>
+        <tr><td>SNP ID</td><td><code>SNP</code>, <code>ID</code>, <code>rsid</code>, <code>RSID</code>, <code>MarkerName</code></td><td>Optional (shown in tooltip)</td></tr>
+      </table>
+      <pre><code><span class="header">SNP          CHR  BP         P</span>
+rs11205277   1    21823318   6.3e-44
+rs4765796    12   66250437   4.9e-72
+rs9939609    16   53767042   5.0e-115</code></pre>
+      <p><strong>VCF format:</strong> Standard VCF with p-value in the <code>INFO</code> field.
+         The field must be labelled <code>PVAL=</code>, <code>P=</code>, or <code>p_value=</code>.</p>
+      <pre><code><span class="comment">##fileformat=VCFv4.1</span>
+<span class="comment">##INFO=&lt;ID=PVAL,Number=1,Type=Float,Description="P-value"&gt;</span>
+<span class="header">#CHROM  POS       ID          REF  ALT  QUAL  FILTER  INFO</span>
+1       21823318  rs11205277  A    G    .     .       PVAL=6.3e-44</code></pre>
+
+      <!-- Interactions -->
+      <h3 id="fmt-interactions">5. Chromosomal Interactions (Circular diagram)</h3>
+      <p>Tab or comma-separated pairs of chromosomes plus an optional event count.</p>
+      <table>
+        <tr><th>Column</th><th>Accepted names</th><th>Required?</th></tr>
+        <tr><td>Chromosome 1</td><td><code>chr1</code>, <code>chrom1</code>, <code>CHR1</code>, <code>from</code>, <code>source</code></td><td>✅ Yes</td></tr>
+        <tr><td>Chromosome 2</td><td><code>chr2</code>, <code>chrom2</code>, <code>CHR2</code>, <code>to</code>, <code>target</code></td><td>✅ Yes</td></tr>
+        <tr><td>Count</td><td><code>count</code>, <code>events</code>, <code>n</code>, <code>weight</code></td><td>Optional (defaults to 1)</td></tr>
+      </table>
+      <pre><code><span class="header">chr1  chr2  count  genes</span>
+22    9     2156   BCR::ABL1
+12    21    892    ETV6::RUNX1
+15    17    447    PML::RARA</code></pre>
+    </section>
+
+    <!-- ── DATA SOURCES ── -->
+    <section id="data-sources">
+      <h2>Where to Download Real Data</h2>
+
+      <!-- Cytobands source -->
+      <h3 id="src-cytobands">Cytobands — UCSC Genome Browser</h3>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> UCSC hg38 cytobands</h4>
+          <p>The exact file used in this app. Direct download, no account needed.</p>
+          <a href="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cytoBand.txt.gz" target="_blank">
+            hgdownload.soe.ucsc.edu → cytoBand.txt.gz
+          </a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> UCSC Table Browser</h4>
+          <p>For hg19, mm39, or other genomes. Select <em>Mapping and Sequencing → Chromosome Band</em>.</p>
+          <a href="https://genome.ucsc.edu/cgi-bin/hgTables" target="_blank">genome.ucsc.edu/cgi-bin/hgTables</a>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>Go to <a href="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/" target="_blank">hgdownload.soe.ucsc.edu/goldenPath/hg38/database/</a></li>
+        <li>Download <code>cytoBand.txt.gz</code> and extract it (or use compressed — the app accepts both).</li>
+        <li>Drag the <code>cytoBand.txt</code> file into the <strong>Cytoband</strong> dropzone on the Import tab.</li>
+      </ol>
+
+      <!-- Genes source -->
+      <h3 id="src-genes">Gene Annotations — UCSC / GENCODE / Ensembl</h3>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> GENCODE (GTF)</h4>
+          <p>Comprehensive annotations including lncRNAs, miRNAs, pseudogenes. Best biotype accuracy.</p>
+          <a href="https://www.gencodegenes.org/human/" target="_blank">gencodegenes.org/human/</a>
+          <p style="margin-top:0.4rem">Download: <em>Comprehensive gene annotation → GFF3/GTF</em></p>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> UCSC Table Browser (BED)</h4>
+          <p>Simple BED format, easy to filter by gene type. Select <em>Genes and Gene Predictions → RefSeq Curated</em>.</p>
+          <a href="https://genome.ucsc.edu/cgi-bin/hgTables" target="_blank">genome.ucsc.edu/cgi-bin/hgTables</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> Ensembl BioMart (BED/TSV)</h4>
+          <p>Flexible export, filter by chromosome, biotype, or gene list.</p>
+          <a href="https://www.ensembl.org/biomart" target="_blank">ensembl.org/biomart</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-ref">Reference</span> NCBI RefSeq (GFF3)</h4>
+          <p>Official NCBI gene models. Download GFF3 from the FTP site.</p>
+          <a href="https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/" target="_blank">NCBI RefSeq FTP</a>
+        </div>
+      </div>
+      <div class="callout tip">
+        <span class="callout-icon">💡</span>
+        <div><strong>Recommended:</strong> For full biotype annotations (miRNA, lncRNA, pseudogene),
+        use GENCODE GTF (<code>gencode.v47.annotation.gtf.gz</code>). For a minimal BED file
+        of protein-coding genes only, use UCSC Table Browser filtered to
+        <em>RefSeq Curated</em> + <em>CDS</em> features.</div>
+      </div>
+
+      <!-- Expression source -->
+      <h3 id="src-expression">Expression Data — GTEx / TCGA / GEO</h3>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> GTEx v10 (median TPM)</h4>
+          <p>The exact file used in this app. 56 tissues, protein-coding genes. ~25 MB GCT file.</p>
+          <a href="https://storage.googleapis.com/adult-gtex/bulk-gex/v10/rna-seq/GTEx_Analysis_v10_RNASeQCv2.4.2_gene_median_tpm.gct.gz" target="_blank">Google Storage (direct link)</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> GTEx Portal (filtered)</h4>
+          <p>Download expression for specific genes or tissues via the interactive portal.</p>
+          <a href="https://gtexportal.org/home/downloads/adult-gtex/bulk_tissue_expression" target="_blank">gtexportal.org → Downloads</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> TCGA (via GDC or UCSC Xena)</h4>
+          <p>Cancer sample expression. Download the gene expression quantification TSV from GDC.</p>
+          <a href="https://xenabrowser.net/datapages/" target="_blank">xenabrowser.net/datapages/</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> NCBI GEO</h4>
+          <p>Any public RNA-seq or microarray dataset. Download the series matrix file.</p>
+          <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank">ncbi.nlm.nih.gov/geo/</a>
+        </div>
+      </div>
+      <p><strong>Converting GTEx GCT → heatmap TSV:</strong></p>
+      <pre><code><span class="comment"># Python one-liner: extract 10 genes × all tissues from GTEx GCT</span>
+python -c "
+import gzip, pandas as pd
+GENES = ['BRCA1','TP53','MYC','APOE','INS']
+df = pd.read_csv('GTEx_Analysis_v10_RNASeQCv2.4.2_gene_median_tpm.gct.gz',
+                  sep='\t', skiprows=2, index_col=1).iloc[:,1:]
+df[df.index.isin(GENES)].to_csv('expression_subset.tsv', sep='\t')
+"</code></pre>
+
+      <!-- GWAS source -->
+      <h3 id="src-gwas">GWAS Summary Statistics</h3>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> GWAS Catalog</h4>
+          <p>Download full summary stats for any published GWAS. Filter by trait or study.</p>
+          <a href="https://www.ebi.ac.uk/gwas/downloads/summary-statistics" target="_blank">ebi.ac.uk/gwas/downloads</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> OpenGWAS / IEU MR-Base</h4>
+          <p>1,000+ GWAS datasets available via API or web download in standard format.</p>
+          <a href="https://gwas.mrcieu.ac.uk/" target="_blank">gwas.mrcieu.ac.uk</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> FINNGEN</h4>
+          <p>Finnish biobank GWAS, 2,000+ disease endpoints. TSV format compatible directly.</p>
+          <a href="https://r10.finngen.fi/downloads" target="_blank">r10.finngen.fi/downloads</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> UK Biobank (Neale Lab)</h4>
+          <p>4,000+ GWAS traits processed. Download <code>*both_sexes*</code> TSV files.</p>
+          <a href="https://docs.google.com/spreadsheets/d/1kvPoupSzsSFBNSztMzl04xMoSC3Kcx3CrjVf4yBmESU" target="_blank">Neale Lab manifest</a>
+        </div>
+      </div>
+      <p>The app auto-detects column names. Most GWAS Catalog and Neale Lab files work
+         without any preprocessing. Multi-trait files can be split by the <code>trait</code>
+         column before importing.</p>
+      <div class="callout info">
+        <span class="callout-icon">ℹ️</span>
+        <div><strong>Coordinate system:</strong> The app uses <strong>hg38 / GRCh38</strong>
+        positions internally. If your summary stats are in hg19 coordinates, use
+        <a href="https://genome.ucsc.edu/cgi-bin/hgLiftOver" target="_blank">UCSC LiftOver</a>
+        or <a href="https://pypi.org/project/pyliftover/" target="_blank">pyliftover</a>
+        to convert them first.</div>
+      </div>
+
+      <!-- Fusions source -->
+      <h3 id="src-fusions">Gene Fusions / Structural Variants (Circular diagram)</h3>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4><span class="badge badge-reg">Registration</span> COSMIC Fusions</h4>
+          <p>Most comprehensive cancer fusion database. Free academic access after
+             registration. Download <em>Gene Fusions</em> VCF or TSV.</p>
+          <a href="https://cancer.sanger.ac.uk/cosmic/download" target="_blank">cancer.sanger.ac.uk/cosmic/download</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> TCGA Fusions (GDC)</h4>
+          <p>Structural variant calls from 33 TCGA cancer types. Download the
+             <em>Annotated Somatic Mutations → Structural Variant</em> MAF.</p>
+          <a href="https://portal.gdc.cancer.gov" target="_blank">portal.gdc.cancer.gov</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> ChimerDB 4.0</h4>
+          <p>Curated cancer fusion transcripts. Export the full table as TSV.</p>
+          <a href="http://chimerdb.snu.ac.kr/" target="_blank">chimerdb.snu.ac.kr</a>
+        </div>
+        <div class="source-card">
+          <h4><span class="badge badge-free">Free</span> Your own SV caller</h4>
+          <p>Output from STAR-Fusion, Arriba, LUMPY, DELLY, or Manta. Extract
+             chr1/chr2 columns and count per pair.</p>
+        </div>
+      </div>
+      <p><strong>Converting COSMIC fusions TSV → interactions format:</strong></p>
+      <pre><code><span class="comment"># Extract chr1, chr2, count from COSMIC Fusion_Genes.tsv</span>
+python -c "
+import pandas as pd
+df = pd.read_csv('CosmicFusionExport.tsv', sep='\t', low_memory=False)
+df['chr1'] = df['5'_CHROMOSOME'].str.replace('chr','')
+df['chr2'] = df['3'_CHROMOSOME'].str.replace('chr','')
+df['count'] = 1
+df['genes'] = df['5'_GENE_NAME'] + '::' + df['3'_GENE_NAME']
+# Group by gene pair
+out = df.groupby(['chr1','chr2','genes']).sum().reset_index()[['chr1','chr2','count','genes']]
+out.to_csv('fusions_for_import.tsv', sep='\t', index=False)
+"</code></pre>
+    </section>
+
+    <!-- ── FAQ ── -->
+    <section id="faq">
+      <h2>FAQ</h2>
+
+      <h3>Why do some chromosomes look empty in the karyotype?</h3>
+      <p>If you imported a gene BED file that only covers certain chromosomes, the others
+         will fall back to the built-in UCSC data. Ensure your gene file covers all 24
+         chromosomes, or reset to demo data.</p>
+
+      <h3>My GWAS file has thousands of rows — will it be slow?</h3>
+      <p>Files up to ~500,000 SNPs parse and render in under 5 seconds on a modern browser.
+         For whole-genome files (&gt;1M SNPs), consider pre-filtering to p &lt; 0.01 using
+         <a href="https://www.cog-genomics.org/plink/" target="_blank">PLINK</a> or
+         <code>awk '$NF &lt; 0.01' sumstats.tsv &gt; filtered.tsv</code>.</p>
+
+      <h3>Can I display multiple GWAS traits simultaneously?</h3>
+      <p>Yes — split your file by trait first (one file per trait), then import them
+         sequentially. Each import adds a new trait button above the Manhattan plot.
+         The colours are assigned automatically per trait.</p>
+
+      <h3>The circular diagram chords look different from expected — why?</h3>
+      <p>The built-in data uses chromosome-level aggregates (all fusions from chr22→chr9
+         are combined into one BCR::ABL1-representative chord). If you import your own SVs,
+         each row creates a separate chord unless you aggregate by chromosome pair first.</p>
+
+      <h3>My expression file loads but the heatmap is blank</h3>
+      <p>Check that: (1) the first row is a header with at least two columns; (2) the first
+         column is gene names (strings); (3) the remaining values are numeric. Commas used
+         as thousands separators will cause parse errors — remove them first.</p>
+
+      <h3>Does the app work offline?</h3>
+      <p>Yes. All scripts are either embedded or loaded from CDN at startup. After the
+         first load, the app runs fully offline. The only exception is serving it via
+         <code>python -m http.server</code> — required to load local JS modules correctly
+         — which only needs a local Python process, no internet connection.</p>
+
+      <h3>What genome build should my files use?</h3>
+      <p>The built-in reference is <strong>GRCh38 / hg38</strong>. The app does not
+         perform coordinate remapping, so all imported files should use hg38 positions
+         for the karyotype zoom and Manhattan plot to align correctly with the band annotations.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Highlight active TOC section on scroll
+  const sections = document.querySelectorAll("section[id], h3[id]");
+  const links = document.querySelectorAll(".sidebar a");
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove("active"));
+        const active = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+        if (active) active.classList.add("active");
+      }
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
